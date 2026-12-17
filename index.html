@@ -1,0 +1,96 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WinterCare</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <h1>❄️ WinterCare</h1>
+        <p>Spread Warmth. Share Happiness.</p>
+    </header>
+
+    <section class="hero">
+        <h2>Help Someone Stay Warm This Winter</h2>
+        <p>Donate blankets and clothes to people in need.</p>
+        <a href="#donate">Donate Now</a>
+    </section>
+
+    <section class="container">
+        <h2>Donate Winter Essentials</h2>
+
+        <form id="donationForm">
+            <input id="donor" placeholder="Your Name" required>
+
+            <select id="item">
+                <option value="">Select Item</option>
+                <option>Blanket</option>
+                <option>Sweater</option>
+                <option>Jacket</option>
+            </select>
+
+            <input id="quantity" type="number"
+                   min="1" placeholder="Quantity" required>
+
+            <input id="city" placeholder="Your City" required>
+
+            <button type="submit">Submit Donation</button>
+        </form>
+    </section>
+
+
+
+   
+<section class="container">
+    <h2>Request Winter Help</h2>
+
+    <form id="requestForm">
+
+        <input id="receiver"
+               placeholder="Your Name"
+               required>
+
+        <select id="needed" required>
+            <option value="">Select Needed Item</option>
+            <option>Blanket</option>
+            <option>Sweater</option>
+            <option>Jacket</option>
+        </select>
+
+        <input id="requestQuantity"
+               type="number"
+               min="1"
+               placeholder="How many items needed?"
+               required>
+
+        <input id="requestCity"
+               placeholder="Your City"
+               required>
+
+        <button type="submit">
+            Request Help
+        </button>
+
+    </form>
+</section>
+
+
+
+    <section class="container">
+        <h2>Community Dashboard</h2>
+        <p>Donations: <span id="donationCount">0</span></p>
+        <p>Requests: <span id="requestCount">0</span></p>
+        <div id="results"></div>
+    </section>
+
+    <footer>
+        <p>Made with ❤️ for a Warmer Winter</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
