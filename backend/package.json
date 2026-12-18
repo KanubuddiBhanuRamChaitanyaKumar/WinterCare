@@ -1,15 +1,17 @@
 
+
 {
   "name": "wintercare-backend",
   "version": "1.0.0",
-  "description": "AWS backend for WinterCare donation platform",
-  "main": "index.js",
+  "description": "WinterCare donation and assistance platform backend",
+  "main": "server.js",
   "type": "commonjs",
   "scripts": {
-    "start": "node index.js"
+    "start": "node server.js"
   },
   "dependencies": {
     "@aws-sdk/client-dynamodb": "^3.900.0",
     "@aws-sdk/lib-dynamodb": "^3.900.0"
   }
 }
+
