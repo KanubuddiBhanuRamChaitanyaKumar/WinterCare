@@ -1,179 +1,141 @@
 
-// Load saved information
-function loadData(key) {
-    try {
-        const data = JSON.parse(localStorage.getItem(key));
-        return Array.isArray(data) ? data : [];
-    } catch {
-        return [];
-    }
-}
-
-let donations = loadData("donations");
-let requests = loadData("requests").filter(function(r) {
-    return Number.isInteger(Number(r.quantity)) &&
-           Number(r.quantity) > 0;
-});
-localStorage.setItem("requests", JSON.stringify(requests));
-
+const API_URL = "https://wintercare-api.onrender.com";
+let donations = [];
+let requests = [];
 let allocations = [];
 
-
-// Save information
-function saveData() {
-    localStorage.setItem("donations", JSON.stringify(donations));
-    localStorage.setItem("requests", JSON.stringify(requests));
-    localStorage.setItem("allocations", JSON.stringify(allocations));
-}
-
-
-// Generate unique IDs
+// Generate unique ID
 function generateId() {
-    return Date.now() + Math.random();
+    return Date.now().toString() + Math.random().toString(36).slice(2);
 }
 
+// API: Save a record
+async function sendToAPI(record) {
+    const response = await fetch(API_URL, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(record)
+    });
 
-// Donation form
-document.getElementById("donationForm")
-.addEventListener("submit", function(event) {
-
-    event.preventDefault();
-
-    const quantity = Number(
-        document.getElementById("quantity").value
-    );
-
-    if (quantity <= 0 || !Number.isInteger(quantity)) {
-        alert("Please enter a valid donation quantity.");
-        return;
+    if (!response.ok) {
+        throw new Error("Unable to save data to server.");
     }
 
-    const donation = {
-        id: generateId(),
-        name: document.getElementById("donor").value.trim(),
-        item: document.getElementById("item").value,
-        quantity: quantity,
-        city: document.getElementById("city").value.trim()
-    };
+    return response.json();
+}
 
-    donations.push(donation);
+// API: Load all records
+async function loadFromAPI() {
+    const response = await fetch(API_URL);
 
-    processRequests();
-    saveData();
-    updateDashboard();
-
-    this.reset();
-
-    alert("Donation saved successfully!");
-});
-
-
-// Request form
-document.getElementById("requestForm")
-.addEventListener("submit", function(event) {
-
-    event.preventDefault();
-
-    const quantity = Number(
-        document.getElementById("requestQuantity").value
-    );
-
-    if (quantity <= 0 || !Number.isInteger(quantity)) {
-        alert("Please enter a valid request quantity.");
-        return;
+    if (!response.ok) {
+        throw new Error("Unable to load data from server.");
     }
 
-    const request = {
-        id: generateId(),
-        name: document.getElementById("receiver").value.trim(),
-        item: document.getElementById("needed").value,
-        quantity: quantity,
-        city: document.getElementById("requestCity").value.trim()
-    };
+    const data = await response.json();
 
-    requests.push(request);
+    const records = Array.isArray(data.records)
+        ? data.records
+        : [];
+
+    donations = records.filter(record => record.type === "donation");
+    requests = records.filter(record => record.type === "request");
+
+    donations = donations.filter(d =>
+        Number.isInteger(Number(d.quantity)) &&
+        Number(d.quantity) > 0
+    );
+
+    requests = requests.filter(r =>
+        Number.isInteger(Number(r.quantity)) &&
+        Number(r.quantity) > 0
+    );
 
     processRequests();
-    saveData();
     updateDashboard();
-
-    this.reset();
-
-    alert("Request submitted successfully!");
-});
-
+}
 
 // Smart allocation engine
+// Combines multiple donations to fulfil one request
 function processRequests() {
-
     allocations = [];
 
-    // Initially, all donation stock is available
-    let remaining = {};
+    const remaining = {};
 
-    donations.forEach(function(donation) {
+    donations.forEach(donation => {
         remaining[donation.id] = Number(donation.quantity) || 0;
     });
 
-    // Process requests one by one
-    requests.forEach(function(request) {
+    // Older requests get priority
+    requests.forEach(request => {
+        let needed = Number(request.quantity);
+        const matchedDonations = [];
 
-        const match = donations.find(function(donation) {
+        donations.forEach(donation => {
+            const sameItem =
+                String(donation.item).trim().toLowerCase() ===
+                String(request.item).trim().toLowerCase();
 
-            return (
-                donation.item.toLowerCase() === request.item.toLowerCase() &&
-                donation.city.trim().toLowerCase() ===
-                    request.city.trim().toLowerCase() &&
-                remaining[donation.id] >= request.quantity
-            );
+            const sameCity =
+                String(donation.city).trim().toLowerCase() ===
+                String(request.city).trim().toLowerCase();
+
+            if (
+                sameItem &&
+                sameCity &&
+                remaining[donation.id] > 0 &&
+                needed > 0
+            ) {
+                const allocated = Math.min(
+                    remaining[donation.id],
+                    needed
+                );
+
+                remaining[donation.id] -= allocated;
+                needed -= allocated;
+
+                matchedDonations.push({
+                    donationId: donation.id,
+                    quantity: allocated
+                });
+            }
         });
 
-        if (match) {
+        const allocatedQuantity =
+            Number(request.quantity) - needed;
 
-            // Allocate the complete requested quantity
-            remaining[match.id] -= request.quantity;
+        let status = "Pending";
 
-            allocations.push({
-                requestId: request.id,
-                donationId: match.id,
-                quantity: request.quantity,
-                status: "Allocated"
-            });
-
-        } else {
-
-            allocations.push({
-                requestId: request.id,
-                donationId: null,
-                quantity: 0,
-                status: "Pending"
-            });
-
+        if (needed === 0) {
+            status = "Allocated";
+        } else if (allocatedQuantity > 0) {
+            status = "Partially Allocated";
         }
 
+        allocations.push({
+            requestId: request.id,
+            donationId: matchedDonations.map(d => d.donationId),
+            sources: matchedDonations,
+            quantity: allocatedQuantity,
+            pendingQuantity: needed,
+            status: status
+        });
     });
-
-    // Save the allocation result
-    localStorage.setItem(
-        "allocations",
-        JSON.stringify(allocations)
-    );
 
     return remaining;
 }
 
-
-// Create safe text elements
+// Safely add text to dashboard
 function addText(parent, tag, text) {
     const element = document.createElement(tag);
     element.textContent = text;
     parent.appendChild(element);
 }
 
-
 // Update dashboard
 function updateDashboard() {
-
     document.getElementById("donationCount").textContent =
         donations.length;
 
@@ -181,89 +143,196 @@ function updateDashboard() {
         requests.length;
 
     const results = document.getElementById("results");
-
     results.innerHTML = "";
 
-    // Calculate current allocation
     const remaining = processRequests();
 
-    // Calculate total quantities
     const totalDonated = donations.reduce(
-        (sum, d) => sum + Number(d.quantity), 0
+        (sum, donation) => sum + Number(donation.quantity),
+        0
     );
 
     const totalAllocated = allocations.reduce(
-        (sum, a) => sum + a.quantity, 0
+        (sum, allocation) => sum + allocation.quantity,
+        0
     );
 
-    const totalPending = requests.filter(
-        r => !allocations.find(
-            a => a.requestId === r.id && a.status === "Allocated"
-        )
+    const totalPendingQuantity = allocations.reduce(
+        (sum, allocation) => sum + allocation.pendingQuantity,
+        0
+    );
+
+    const pendingRequests = allocations.filter(
+        allocation => allocation.pendingQuantity > 0
     ).length;
 
-    // Dashboard summary
+    // Community summary
     addText(results, "h3", "Community Stock Summary");
 
     addText(results, "p", "Total donated: " + totalDonated);
     addText(results, "p", "Total allocated: " + totalAllocated);
-    addText(results, "p", "Remaining stock: " +
-        (totalDonated - totalAllocated));
-    addText(results, "p", "Pending requests: " + totalPending);
+    addText(
+        results,
+        "p",
+        "Remaining stock: " + (totalDonated - totalAllocated)
+    );
+    addText(
+        results,
+        "p",
+        "Pending requests: " + pendingRequests
+    );
+    addText(
+        results,
+        "p",
+        "Items still needed: " + totalPendingQuantity
+    );
 
     // Available donations
     addText(results, "h3", "Available Donations");
 
-    donations.forEach(function(donation) {
+    if (donations.length === 0) {
+        addText(results, "p", "No donations yet.");
+    }
 
-        const available = remaining[donation.id];
-
+    donations.forEach(donation => {
         addText(
             results,
             "p",
             donation.item + " in " + donation.city +
             " | Donated: " + donation.quantity +
-            " | Remaining: " + available
+            " | Remaining: " + (remaining[donation.id] || 0)
         );
-
     });
 
-    // Matching results
+    // Allocation results
     addText(results, "h3", "Smart Allocation Results");
 
-    requests.forEach(function(request) {
+    if (requests.length === 0) {
+        addText(results, "p", "No requests yet.");
+    }
 
+    requests.forEach(request => {
         const allocation = allocations.find(
             a => a.requestId === request.id
         );
 
-        if (allocation && allocation.status === "Allocated") {
+        if (!allocation) return;
 
+        if (allocation.status === "Allocated") {
             addText(
                 results,
                 "p",
-                "Allocated: " + request.name +
+                "✅ Allocated: " + request.name +
                 " received " + allocation.quantity +
                 " " + request.item + " in " + request.city
             );
-
-        } else {
-
+        } else if (allocation.status === "Partially Allocated") {
             addText(
                 results,
                 "p",
-                "Pending: " + request.name +
+                "🟡 Partially allocated: " + request.name +
+                " received " + allocation.quantity +
+                " " + request.item +
+                ". Still needed: " + allocation.pendingQuantity
+            );
+        } else {
+            addText(
+                results,
+                "p",
+                "⏳ Pending: " + request.name +
                 " needs " + request.quantity +
                 " " + request.item + " in " + request.city
             );
-
         }
-
     });
-
 }
 
+// Donation form
+document.getElementById("donationForm")
+    .addEventListener("submit", async function(event) {
 
-// Display dashboard when page loads
-processRequests();
-updateDashboard();
+        event.preventDefault();
+
+        const quantity = Number(
+            document.getElementById("quantity").value
+        );
+
+        const name = document.getElementById("donor").value.trim();
+        const item = document.getElementById("item").value;
+        const city = document.getElementById("city").value.trim();
+
+        if (!name || !item || !city ||
+            !Number.isInteger(quantity) || quantity <= 0) {
+            alert("Please enter valid donation details.");
+            return;
+        }
+
+        const donation = {
+            id: generateId(),
+            type: "donation",
+            name: name,
+            item: item,
+            quantity: quantity,
+            city: city
+        };
+
+        try {
+            await sendToAPI(donation);
+            await loadFromAPI();
+
+            this.reset();
+            alert("Donation saved successfully!");
+        } catch (error) {
+            console.error(error);
+            alert("Could not save donation. Check whether the backend is running.");
+        }
+    });
+
+// Request form
+document.getElementById("requestForm")
+    .addEventListener("submit", async function(event) {
+
+        event.preventDefault();
+
+        const quantity = Number(
+            document.getElementById("requestQuantity").value
+        );
+
+        const name = document.getElementById("receiver").value.trim();
+        const item = document.getElementById("needed").value;
+        const city = document.getElementById("requestCity").value.trim();
+
+        if (!name || !item || !city ||
+            !Number.isInteger(quantity) || quantity <= 0) {
+            alert("Please enter valid request details.");
+            return;
+        }
+
+        const request = {
+            id: generateId(),
+            type: "request",
+            name: name,
+            item: item,
+            quantity: quantity,
+            city: city
+        };
+
+        try {
+            await sendToAPI(request);
+            await loadFromAPI();
+
+            this.reset();
+            alert("Request submitted successfully!");
+        } catch (error) {
+            console.error(error);
+            alert("Could not submit request. Check whether the backend is running.");
+        }
+    });
+
+// Start application
+document.addEventListener("DOMContentLoaded", function() {
+    loadFromAPI().catch(error => {
+        console.error(error);
+        alert("WinterCare API is not running. Start the backend first.");
+    });
+});
