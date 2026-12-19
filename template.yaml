@@ -1,0 +1,66 @@
+﻿AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: WinterCare - AWS Serverless Donation and Assistance Platform
+
+Globals:
+  Function:
+    Runtime: nodejs22.x
+    Timeout: 15
+    MemorySize: 128
+
+Resources:
+
+  WinterCareApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins:
+          - '*'
+        AllowHeaders:
+          - content-type
+        AllowMethods:
+          - GET
+          - POST
+          - OPTIONS
+
+  WinterCareFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: backend/
+      Handler: lambda.handler
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref WinterCareRecords
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref WinterCareRecords
+      Events:
+        GetRecords:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref WinterCareApi
+            Path: /records
+            Method: GET
+        CreateRecord:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref WinterCareApi
+            Path: /records
+            Method: POST
+
+  WinterCareRecords:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: WinterCareRecords
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: recordId
+          AttributeType: S
+      KeySchema:
+        - AttributeName: recordId
+          KeyType: HASH
+
+Outputs:
+  RecordsApiUrl:
+    Description: WinterCare API endpoint
+    Value: !Sub 'https://${WinterCareApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}/records'

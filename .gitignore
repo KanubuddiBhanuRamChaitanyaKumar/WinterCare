@@ -1,1 +1,5 @@
 backend/data-backup.json
+
+# AWS SAM generated files
+.aws-sam/
+template-backup.yaml
