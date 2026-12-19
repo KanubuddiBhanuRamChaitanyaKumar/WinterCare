@@ -12,12 +12,15 @@ function normalize(value) {
   return String(value || "").trim().toLowerCase();
 }
 
-// ------------------------------
+// =====================================
 // AWS API
-// ------------------------------
+// =====================================
 
 async function apiRequest(method, record = null) {
-  const options = { method, headers: {} };
+  const options = {
+    method,
+    headers: {}
+  };
 
   if (record) {
     options.headers["Content-Type"] = "application/json";
@@ -27,7 +30,7 @@ async function apiRequest(method, record = null) {
   const response = await fetch(API_URL, options);
   const data = await response.json().catch(() => ({}));
 
-  if (!response.ok) {
+  if (!response.ok || data.success === false) {
     throw new Error(
       data.error || data.message || `API Error: ${response.status}`
     );
@@ -65,15 +68,16 @@ async function loadFromAPI() {
 
   if (status) {
     status.textContent = "Connected · AWS Live Database";
+
     if (status.parentElement) {
       status.parentElement.style.color = "#27845b";
     }
   }
 }
 
-// ------------------------------
-// PERSISTED ALLOCATION DATA
-// ------------------------------
+// =====================================
+// ALLOCATION DETAILS
+// =====================================
 
 function getAllocationDetails(request) {
   const saved = allocations.filter(
@@ -91,7 +95,6 @@ function getAllocationDetails(request) {
     0
   );
 
-  // Supports older request records too.
   const allocated = Math.max(
     allocationFromRecords,
     Number(request.allocatedQuantity) || 0
@@ -128,24 +131,23 @@ function getDonationRemaining(donation) {
       0
     );
 
-  // Use the actual persisted stock value when available.
-  if (Number.isFinite(Number(donation.remainingQuantity))) {
-    return Math.max(
-      0,
-      Number(donation.remainingQuantity)
-    );
+  if (
+    donation.remainingQuantity !== undefined &&
+    donation.remainingQuantity !== null &&
+    Number.isFinite(Number(donation.remainingQuantity))
+  ) {
+    return Math.max(0, Number(donation.remainingQuantity));
   }
 
-  // Backward compatibility for older donation records.
   return Math.max(
     0,
     (Number(donation.quantity) || 0) - savedAllocations
   );
 }
 
-// ------------------------------
-// DASHBOARD
-// ------------------------------
+// =====================================
+// SAFE ELEMENT CREATION
+// =====================================
 
 function makeElement(tag, className, content) {
   const element = document.createElement(tag);
@@ -160,6 +162,10 @@ function makeElement(tag, className, content) {
 
   return element;
 }
+
+// =====================================
+// IMPACT DASHBOARD
+// =====================================
 
 function updateDashboard() {
   const requestDetails = requests.map(
@@ -188,6 +194,37 @@ function updateDashboard() {
     detail => detail.pending > 0
   ).length;
 
+  const peopleHelped = requestDetails.filter(
+    detail => detail.status === "Allocated"
+  ).length;
+
+  const totalRequested = requestDetails.reduce(
+    (sum, detail) =>
+      sum + (Number(detail.request.quantity) || 0),
+    0
+  );
+
+  const fulfilledQuantity = requestDetails.reduce(
+    (sum, detail) => sum + detail.allocated,
+    0
+  );
+
+  const itemsNeeded = requestDetails.reduce(
+    (sum, detail) => sum + detail.pending,
+    0
+  );
+
+  const fulfilmentRate = totalRequested > 0
+    ? Math.min(
+        100,
+        Math.round(
+          (fulfilledQuantity / totalRequested) * 100
+        )
+      )
+    : 0;
+
+  // Existing dashboard metrics
+
   if (byId("donationCount")) {
     byId("donationCount").textContent = donations.length;
   }
@@ -204,14 +241,47 @@ function updateDashboard() {
     byId("remainingCount").textContent = totalRemaining;
   }
 
-  // Optional pending request counter, if present in HTML.
   if (byId("pendingCount")) {
     byId("pendingCount").textContent = pendingRequests;
   }
 
-  // ------------------------------
+  // New impact metrics
+
+  if (byId("peopleHelped")) {
+    byId("peopleHelped").textContent = peopleHelped;
+  }
+
+  if (byId("itemsNeeded")) {
+    byId("itemsNeeded").textContent = itemsNeeded;
+  }
+
+  if (byId("fulfilmentRate")) {
+    byId("fulfilmentRate").textContent =
+      `${fulfilmentRate}%`;
+  }
+
+  // Progress bar
+
+  if (byId("fulfilmentProgress")) {
+    byId("fulfilmentProgress").style.width =
+      `${fulfilmentRate}%`;
+  }
+
+  if (byId("fulfilmentRateLabel")) {
+    byId("fulfilmentRateLabel").textContent =
+      `${fulfilmentRate}% completed`;
+  }
+
+  if (byId("fulfilmentProgress")?.parentElement) {
+    byId("fulfilmentProgress").parentElement.setAttribute(
+      "aria-valuenow",
+      String(fulfilmentRate)
+    );
+  }
+
+  // =====================================
   // DONATION STOCK
-  // ------------------------------
+  // =====================================
 
   const stockList = byId("stockList");
 
@@ -246,7 +316,7 @@ function updateDashboard() {
         makeElement(
           "small",
           "",
-          `Donated by ${donation.name}`
+          `Donated by ${donation.name || "Community donor"}`
         )
       );
 
@@ -263,9 +333,9 @@ function updateDashboard() {
     });
   }
 
-  // ------------------------------
-  // ALLOCATION RESULTS
-  // ------------------------------
+  // =====================================
+  // SMART ALLOCATION RESULTS
+  // =====================================
 
   const results = byId("results");
 
@@ -336,9 +406,9 @@ function updateDashboard() {
   }
 }
 
-// ------------------------------
+// =====================================
 // FORM MESSAGES
-// ------------------------------
+// =====================================
 
 function setMessage(id, message, isError = false) {
   const element = byId(id);
@@ -349,9 +419,9 @@ function setMessage(id, message, isError = false) {
   element.classList.toggle("error", isError);
 }
 
-// ------------------------------
-// DONATION / REQUEST SUBMISSION
-// ------------------------------
+// =====================================
+// FORM SUBMISSION
+// =====================================
 
 async function submitRecord(event, config) {
   event.preventDefault();
@@ -368,7 +438,8 @@ async function submitRecord(event, config) {
     !item ||
     !city ||
     !Number.isInteger(quantity) ||
-    quantity < 1
+    quantity < 1 ||
+    quantity > 100000
   ) {
     setMessage(
       config.message,
@@ -381,6 +452,8 @@ async function submitRecord(event, config) {
   const button = form.querySelector(
     "button[type='submit']"
   );
+
+  if (!button) return;
 
   const originalText = button.textContent;
 
@@ -400,7 +473,6 @@ async function submitRecord(event, config) {
 
     const result = await sendToAPI(record);
 
-    // Always reload the persisted database state.
     await loadFromAPI();
 
     form.reset();
@@ -430,7 +502,10 @@ async function submitRecord(event, config) {
       setMessage(config.message, message);
 
     } else {
-      setMessage(config.message, config.success);
+      setMessage(
+        config.message,
+        config.success
+      );
     }
 
   } catch (error) {
@@ -448,43 +523,50 @@ async function submitRecord(event, config) {
   }
 }
 
-// ------------------------------
+// =====================================
 // FORM EVENT LISTENERS
-// ------------------------------
+// =====================================
 
-byId("donationForm").addEventListener(
-  "submit",
-  event =>
-    submitRecord(event, {
-      type: "donation",
-      name: "donor",
-      item: "item",
-      quantity: "quantity",
-      city: "city",
-      message: "donationMessage",
-      success:
-        "Thank you! Your donation has been recorded successfully."
-    })
-);
+const donationForm = byId("donationForm");
+const requestForm = byId("requestForm");
 
-byId("requestForm").addEventListener(
-  "submit",
-  event =>
-    submitRecord(event, {
-      type: "request",
-      name: "receiver",
-      item: "needed",
-      quantity: "requestQuantity",
-      city: "requestCity",
-      message: "requestMessage",
-      success:
-        "Your request has been recorded successfully."
-    })
-);
+if (donationForm) {
+  donationForm.addEventListener(
+    "submit",
+    event =>
+      submitRecord(event, {
+        type: "donation",
+        name: "donor",
+        item: "item",
+        quantity: "quantity",
+        city: "city",
+        message: "donationMessage",
+        success:
+          "Thank you! Your donation has been recorded successfully."
+      })
+  );
+}
 
-// ------------------------------
+if (requestForm) {
+  requestForm.addEventListener(
+    "submit",
+    event =>
+      submitRecord(event, {
+        type: "request",
+        name: "receiver",
+        item: "needed",
+        quantity: "requestQuantity",
+        city: "requestCity",
+        message: "requestMessage",
+        success:
+          "Your request has been recorded successfully."
+      })
+  );
+}
+
+// =====================================
 // INITIAL AWS CONNECTION
-// ------------------------------
+// =====================================
 
 loadFromAPI().catch(error => {
   console.error("AWS Connection Error:", error);
