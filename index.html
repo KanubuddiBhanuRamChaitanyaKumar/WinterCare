@@ -1,96 +1,96 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>WinterCare</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#102b46">
+  <meta name="description" content="WinterCare connects winter clothing donors with people who need warmth through community-powered smart allocation.">
+  <title>WinterCare — Share Warmth</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <div class="announcement"><span class="pulse-dot"></span> Small acts of kindness make warmer communities.</div>
+  <header class="site-header">
+    <a class="brand" href="#home" aria-label="WinterCare home"><span class="brand-mark">❄</span><span>Winter<span>Care</span></span></a>
+    <nav aria-label="Main navigation">
+      <a href="#how-it-works">How it works</a>
+      <a href="#donate">Donate</a>
+      <a href="#request">Request help</a>
+      <a class="nav-cta" href="#dashboard">Community impact <span>↗</span></a>
+    </nav>
+  </header>
 
-    <header>
-        <h1>❄️ WinterCare</h1>
-        <p>Spread Warmth. Share Happiness.</p>
-    </header>
-
+  <main id="home">
     <section class="hero">
-        <h2>Help Someone Stay Warm This Winter</h2>
-        <p>Donate blankets and clothes to people in need.</p>
-        <a href="#donate">Donate Now</a>
+      <div class="hero-copy">
+        <div class="eyebrow"><span>❄</span> WARMTH IS BETTER WHEN SHARED</div>
+        <h1>Let’s make this<br><span>winter warmer.</span></h1>
+        <p class="hero-description">Give a blanket. Share a jacket. Help a neighbour feel the warmth of a caring community.</p>
+        <div class="hero-actions"><a class="button button-primary" href="#donate">Donate essentials <span>→</span></a><a class="button button-secondary" href="#request">I need support</a></div>
+        <div class="hero-note"><span class="avatar-stack"><i>R</i><i>S</i><i>A</i></span><span>Every contribution can make a difference.</span></div>
+      </div>
+      <div class="hero-art" aria-label="Illustration of a warm winter home">
+        <div class="snow snow-one">✳</div><div class="snow snow-two">✳</div><div class="snow snow-three">✳</div>
+        <div class="sun-glow"></div>
+        <div class="home-card"><div class="roof"></div><div class="house"><div class="window window-left"></div><div class="window window-right"></div><div class="door"></div><div class="wreath">✳</div></div><div class="smoke">〰</div></div>
+        <div class="art-caption"><span class="caption-icon">♥</span><span><strong>Warmth for everyone</strong><small>One community. Many helping hands.</small></span></div>
+      </div>
     </section>
 
-    <section class="container">
-        <h2>Donate Winter Essentials</h2>
-
-        <form id="donationForm">
-            <input id="donor" placeholder="Your Name" required>
-
-            <select id="item">
-                <option value="">Select Item</option>
-                <option>Blanket</option>
-                <option>Sweater</option>
-                <option>Jacket</option>
-            </select>
-
-            <input id="quantity" type="number"
-                   min="1" placeholder="Quantity" required>
-
-            <input id="city" placeholder="Your City" required>
-
-            <button type="submit">Submit Donation</button>
-        </form>
+    <section class="impact-strip" id="how-it-works">
+      <div><span class="strip-number">01</span><span><strong>Give what you can</strong><small>Donate clean winter essentials.</small></span></div>
+      <div><span class="strip-number">02</span><span><strong>Share what you need</strong><small>Request items in your city.</small></span></div>
+      <div><span class="strip-number">03</span><span><strong>We match with care</strong><small>Smart allocation reduces waste.</small></span></div>
     </section>
 
-
-
-   
-<section class="container">
-    <h2>Request Winter Help</h2>
-
-    <form id="requestForm">
-
-        <input id="receiver"
-               placeholder="Your Name"
-               required>
-
-        <select id="needed" required>
-            <option value="">Select Needed Item</option>
-            <option>Blanket</option>
-            <option>Sweater</option>
-            <option>Jacket</option>
-        </select>
-
-        <input id="requestQuantity"
-               type="number"
-               min="1"
-               placeholder="How many items needed?"
-               required>
-
-        <input id="requestCity"
-               placeholder="Your City"
-               required>
-
-        <button type="submit">
-            Request Help
-        </button>
-
-    </form>
-</section>
-
-
-
-    <section class="container">
-        <h2>Community Dashboard</h2>
-        <p>Donations: <span id="donationCount">0</span></p>
-        <p>Requests: <span id="requestCount">0</span></p>
-        <div id="results"></div>
+    <section class="forms-section" aria-label="Community donation and help forms">
+      <div class="section-heading"><div class="eyebrow">BE PART OF THE CHANGE</div><h2>Warmth starts with <span>you.</span></h2><p>Whether you’re giving or receiving, you belong here.</p></div>
+      <div class="form-grid">
+        <article class="form-card" id="donate">
+          <div class="card-top"><div class="form-icon donate-icon">↗</div><span class="card-kicker">GIVE WARMTH</span></div>
+          <h3>Donate essentials</h3><p class="card-description">Have an extra blanket or jacket? Pass its warmth forward.</p>
+          <form id="donationForm">
+            <label for="donor">Your name</label><input id="donor" name="donor" placeholder="e.g. Priya Sharma" maxlength="80" required>
+            <label for="item">Choose an item</label><select id="item" name="item" required><option value="">Select winter essential</option><option>Blanket</option><option>Sweater</option><option>Jacket</option></select>
+            <div class="field-row"><div><label for="quantity">Quantity</label><input id="quantity" name="quantity" type="number" min="1" max="10000" placeholder="e.g. 5" required></div><div><label for="city">City</label><input id="city" name="city" placeholder="Your city" maxlength="80" required></div></div>
+            <button class="button button-primary form-submit" type="submit">Submit donation <span>→</span></button>
+            <p class="form-message" id="donationMessage" role="status" aria-live="polite"></p>
+          </form>
+        </article>
+        <article class="form-card request-card" id="request">
+          <div class="card-top"><div class="form-icon request-icon">♡</div><span class="card-kicker">RECEIVE SUPPORT</span></div>
+          <h3>Request winter help</h3><p class="card-description">Tell us what you need. We’ll match available items in your city.</p>
+          <form id="requestForm">
+            <label for="receiver">Your name</label><input id="receiver" name="receiver" placeholder="Your name" maxlength="80" required>
+            <label for="needed">What do you need?</label><select id="needed" name="needed" required><option value="">Select winter essential</option><option>Blanket</option><option>Sweater</option><option>Jacket</option></select>
+            <div class="field-row"><div><label for="requestQuantity">Quantity</label><input id="requestQuantity" name="requestQuantity" type="number" min="1" max="10000" placeholder="e.g. 2" required></div><div><label for="requestCity">City</label><input id="requestCity" name="requestCity" placeholder="Your city" maxlength="80" required></div></div>
+            <button class="button button-dark form-submit" type="submit">Request support <span>→</span></button>
+            <p class="form-message" id="requestMessage" role="status" aria-live="polite"></p>
+          </form>
+        </article>
+      </div>
     </section>
 
-    <footer>
-        <p>Made with ❤️ for a Warmer Winter</p>
-    </footer>
+    <section class="dashboard-section" id="dashboard">
+      <div class="dashboard-heading"><div><div class="eyebrow">TRANSPARENCY BUILDS TRUST</div><h2>Our community <span>impact.</span></h2><p>Every item is counted. Every request matters.</p></div><div class="live-status"><span class="pulse-dot"></span><span id="connectionStatus">Connecting to WinterCare</span></div></div>
+      <div class="stats-grid">
+        <article class="stat-card"><span class="stat-icon blue">♧</span><span class="stat-label">DONATIONS</span><strong id="donationCount">0</strong><small>Contributions received</small></article>
+        <article class="stat-card"><span class="stat-icon violet">♡</span><span class="stat-label">REQUESTS</span><strong id="requestCount">0</strong><small>Community requests</small></article>
+        <article class="stat-card"><span class="stat-icon green">✓</span><span class="stat-label">ITEMS ALLOCATED</span><strong id="allocatedCount">0</strong><small>Items matched to people</small></article>
+        <article class="stat-card"><span class="stat-icon amber">▦</span><span class="stat-label">AVAILABLE STOCK</span><strong id="remainingCount">0</strong><small>Items ready to be matched</small></article>
+      </div>
+      <div class="dashboard-panels">
+        <article class="data-panel"><div class="panel-heading"><div><h3>Available donations</h3><p>Stock remaining by contribution</p></div><span class="panel-badge">LIVE STOCK</span></div><div id="stockList" class="data-list"><div class="empty-state">Your community’s donations will appear here.</div></div></article>
+        <article class="data-panel"><div class="panel-heading"><div><h3>Smart allocation</h3><p>Request matching by item and city</p></div><span class="panel-badge">AUTO MATCH</span></div><div id="results" class="data-list"><div class="empty-state">Allocation updates will appear here.</div></div></article>
+      </div>
+      <p class="dashboard-footnote"><span>ⓘ</span> Matching is based on item and city. Older requests are prioritised.</p>
+    </section>
+  </main>
 
-    <script src="script.js"></script>
+  <footer class="site-footer"><a class="brand footer-brand" href="#home"><span class="brand-mark">❄</span><span>Winter<span>Care</span></span></a><p>Made with <span class="heart">♥</span> for a warmer winter.</p><small>Share warmth. Strengthen community.</small></footer>
+  <script src="script.js"></script>
 </body>
 </html>

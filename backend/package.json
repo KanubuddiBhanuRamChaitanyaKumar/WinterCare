@@ -1,5 +1,4 @@
 
-
 {
   "name": "wintercare-backend",
   "version": "1.0.0",
@@ -14,4 +13,3 @@
     "@aws-sdk/lib-dynamodb": "^3.900.0"
   }
 }
-
