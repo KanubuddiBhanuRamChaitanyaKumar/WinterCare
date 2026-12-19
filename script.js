@@ -1,6 +1,6 @@
 
-const API_URL =
-  "https://l66xpg6b92.execute-api.ap-south-1.amazonaws.com/records";
+const API_URL = "https://l66xpg6b92.execute-api.ap-south-1.amazonaws.com/records";
+
 
 let donations = [];
 let requests = [];
@@ -8,8 +8,29 @@ let allocations = [];
 
 const byId = (id) => document.getElementById(id);
 
+// =====================================
+// HELPERS
+// =====================================
+
 function normalize(value) {
-  return String(value || "").trim().toLowerCase();
+  return String(value ?? "").trim().toLowerCase();
+}
+
+function safeNumber(value, fallback = 0) {
+  const number = Number(value);
+  return Number.isFinite(number) ? number : fallback;
+}
+
+function makeElement(tag, className = "", content = "") {
+  const element = document.createElement(tag);
+
+  if (className) {
+    element.className = className;
+  }
+
+  element.textContent = String(content);
+
+  return element;
 }
 
 // =====================================
@@ -27,12 +48,23 @@ async function apiRequest(method, record = null) {
     options.body = JSON.stringify(record);
   }
 
-  const response = await fetch(API_URL, options);
+  let response;
+
+  try {
+    response = await fetch(API_URL, options);
+  } catch (error) {
+    throw new Error(
+      "Network connection failed. Please check your internet connection."
+    );
+  }
+
   const data = await response.json().catch(() => ({}));
 
   if (!response.ok || data.success === false) {
     throw new Error(
-      data.error || data.message || `API Error: ${response.status}`
+      data.error ||
+      data.message ||
+      `API Error: ${response.status}`
     );
   }
 
@@ -43,6 +75,22 @@ async function sendToAPI(record) {
   return apiRequest("POST", record);
 }
 
+function setConnectionStatus(connected) {
+  const status = byId("connectionStatus");
+
+  if (!status) return;
+
+  status.textContent = connected
+    ? "Connected · AWS Live Database"
+    : "AWS API Connection Failed";
+
+  if (status.parentElement) {
+    status.parentElement.style.color = connected
+      ? "#27845b"
+      : "#b66a56";
+  }
+}
+
 async function loadFromAPI() {
   const data = await apiRequest("GET");
 
@@ -51,28 +99,21 @@ async function loadFromAPI() {
     : [];
 
   donations = records.filter(
-    record => record.type === "donation"
+    record => normalize(record.type) === "donation"
   );
 
   requests = records.filter(
-    record => record.type === "request"
+    record => normalize(record.type) === "request"
   );
 
   allocations = records.filter(
-    record => record.type === "allocation"
+    record => normalize(record.type) === "allocation"
   );
 
   updateDashboard();
+  setConnectionStatus(true);
 
-  const status = byId("connectionStatus");
-
-  if (status) {
-    status.textContent = "Connected · AWS Live Database";
-
-    if (status.parentElement) {
-      status.parentElement.style.color = "#27845b";
-    }
-  }
+  return records;
 }
 
 // =====================================
@@ -81,13 +122,14 @@ async function loadFromAPI() {
 
 function getAllocationDetails(request) {
   const saved = allocations.filter(
-    allocation => allocation.requestId === request.recordId
+    allocation =>
+      allocation.requestId === request.recordId
   );
 
   const sources = saved.map(allocation => ({
     donor: allocation.donorName || "Community donor",
     donationId: allocation.donationId,
-    quantity: Number(allocation.quantity) || 0
+    quantity: safeNumber(allocation.quantity)
   }));
 
   const allocationFromRecords = sources.reduce(
@@ -97,11 +139,15 @@ function getAllocationDetails(request) {
 
   const allocated = Math.max(
     allocationFromRecords,
-    Number(request.allocatedQuantity) || 0
+    safeNumber(request.allocatedQuantity)
   );
 
-  const quantity = Number(request.quantity) || 0;
-  const pending = Math.max(0, quantity - allocated);
+  const quantity = safeNumber(request.quantity);
+
+  const pending = Math.max(
+    0,
+    quantity - allocated
+  );
 
   let status = "Pending";
 
@@ -123,11 +169,12 @@ function getAllocationDetails(request) {
 function getDonationRemaining(donation) {
   const savedAllocations = allocations
     .filter(
-      allocation => allocation.donationId === donation.recordId
+      allocation =>
+        allocation.donationId === donation.recordId
     )
     .reduce(
       (sum, allocation) =>
-        sum + (Number(allocation.quantity) || 0),
+        sum + safeNumber(allocation.quantity),
       0
     );
 
@@ -136,31 +183,16 @@ function getDonationRemaining(donation) {
     donation.remainingQuantity !== null &&
     Number.isFinite(Number(donation.remainingQuantity))
   ) {
-    return Math.max(0, Number(donation.remainingQuantity));
+    return Math.max(
+      0,
+      safeNumber(donation.remainingQuantity)
+    );
   }
 
   return Math.max(
     0,
-    (Number(donation.quantity) || 0) - savedAllocations
+    safeNumber(donation.quantity) - savedAllocations
   );
-}
-
-// =====================================
-// SAFE ELEMENT CREATION
-// =====================================
-
-function makeElement(tag, className, content) {
-  const element = document.createElement(tag);
-
-  if (className) {
-    element.className = className;
-  }
-
-  if (content !== undefined) {
-    element.textContent = content;
-  }
-
-  return element;
 }
 
 // =====================================
@@ -174,13 +206,13 @@ function updateDashboard() {
 
   const totalDonated = donations.reduce(
     (sum, donation) =>
-      sum + (Number(donation.quantity) || 0),
+      sum + safeNumber(donation.quantity),
     0
   );
 
   const totalAllocated = allocations.reduce(
     (sum, allocation) =>
-      sum + (Number(allocation.quantity) || 0),
+      sum + safeNumber(allocation.quantity),
     0
   );
 
@@ -194,23 +226,27 @@ function updateDashboard() {
     detail => detail.pending > 0
   ).length;
 
+  // Fully allocated requests.
+  // This is not a count of independently verified people.
   const peopleHelped = requestDetails.filter(
     detail => detail.status === "Allocated"
   ).length;
 
   const totalRequested = requestDetails.reduce(
     (sum, detail) =>
-      sum + (Number(detail.request.quantity) || 0),
+      sum + safeNumber(detail.request.quantity),
     0
   );
 
   const fulfilledQuantity = requestDetails.reduce(
-    (sum, detail) => sum + detail.allocated,
+    (sum, detail) =>
+      sum + detail.allocated,
     0
   );
 
   const itemsNeeded = requestDetails.reduce(
-    (sum, detail) => sum + detail.pending,
+    (sum, detail) =>
+      sum + detail.pending,
     0
   );
 
@@ -223,60 +259,65 @@ function updateDashboard() {
       )
     : 0;
 
-  // Existing dashboard metrics
+  // =====================================
+  // EXISTING DASHBOARD METRICS
+  // =====================================
 
-  if (byId("donationCount")) {
-    byId("donationCount").textContent = donations.length;
-  }
+  const metrics = {
+    donationCount: donations.length,
+    requestCount: requests.length,
+    allocatedCount: totalAllocated,
+    remainingCount: totalRemaining,
+    pendingCount: pendingRequests,
+    peopleHelped,
+    itemsNeeded,
+    fulfilmentRate: `${fulfilmentRate}%`
+  };
 
-  if (byId("requestCount")) {
-    byId("requestCount").textContent = requests.length;
-  }
+  Object.entries(metrics).forEach(([id, value]) => {
+    const element = byId(id);
 
-  if (byId("allocatedCount")) {
-    byId("allocatedCount").textContent = totalAllocated;
-  }
+    if (element) {
+      element.textContent = value;
+    }
+  });
 
-  if (byId("remainingCount")) {
-    byId("remainingCount").textContent = totalRemaining;
-  }
+  // =====================================
+  // PROGRESS BAR
+  // =====================================
 
-  if (byId("pendingCount")) {
-    byId("pendingCount").textContent = pendingRequests;
-  }
+  const progress = byId("fulfilmentProgress");
 
-  // New impact metrics
-
-  if (byId("peopleHelped")) {
-    byId("peopleHelped").textContent = peopleHelped;
-  }
-
-  if (byId("itemsNeeded")) {
-    byId("itemsNeeded").textContent = itemsNeeded;
-  }
-
-  if (byId("fulfilmentRate")) {
-    byId("fulfilmentRate").textContent =
-      `${fulfilmentRate}%`;
-  }
-
-  // Progress bar
-
-  if (byId("fulfilmentProgress")) {
-    byId("fulfilmentProgress").style.width =
-      `${fulfilmentRate}%`;
-  }
-
-  if (byId("fulfilmentRateLabel")) {
-    byId("fulfilmentRateLabel").textContent =
-      `${fulfilmentRate}% completed`;
-  }
-
-  if (byId("fulfilmentProgress")?.parentElement) {
-    byId("fulfilmentProgress").parentElement.setAttribute(
+  if (progress) {
+    progress.style.width = `${fulfilmentRate}%`;
+    progress.setAttribute(
       "aria-valuenow",
       String(fulfilmentRate)
     );
+  }
+
+  if (progress?.parentElement) {
+    progress.parentElement.setAttribute(
+      "aria-valuenow",
+      String(fulfilmentRate)
+    );
+
+    progress.parentElement.setAttribute(
+      "aria-valuemin",
+      "0"
+    );
+
+    progress.parentElement.setAttribute(
+      "aria-valuemax",
+      "100"
+    );
+  }
+
+  const progressLabel = byId("fulfilmentRateLabel");
+
+  if (progressLabel) {
+    progressLabel.textContent =
+      `${fulfilmentRate}% completed`;
   }
 
   // =====================================
@@ -325,7 +366,7 @@ function updateDashboard() {
         makeElement(
           "span",
           "quantity-pill",
-          `${remaining} / ${donation.quantity} left`
+          `${remaining} / ${safeNumber(donation.quantity)} left`
         )
       );
 
@@ -360,37 +401,37 @@ function updateDashboard() {
         makeElement(
           "strong",
           "",
-          `${detail.request.name} · ${detail.request.item}`
+          `${detail.request.name || "Receiver"} · ${detail.request.item}`
         )
       );
 
       const sourceText = detail.sources.length
         ? detail.sources
-            .map(
-              source =>
-                `${source.donor} (${source.quantity})`
+            .map(source =>
+              `${source.donor} (${source.quantity})`
             )
             .join(", ")
         : `No matching stock in ${detail.request.city}`;
+
+      const pendingText = detail.pending > 0
+        ? ` · ${detail.pending} still needed`
+        : "";
 
       info.append(
         makeElement(
           "small",
           "",
-          `${detail.request.city} · ${sourceText}${
-            detail.pending > 0
-              ? ` · ${detail.pending} still needed`
-              : ""
-          }`
+          `${detail.request.city} · ${sourceText}${pendingText}`
         )
       );
 
-      const statusClass =
-        detail.status === "Allocated"
-          ? "status-allocated"
-          : detail.status === "Partially allocated"
-          ? "status-partial"
-          : "status-pending";
+      let statusClass = "status-pending";
+
+      if (detail.status === "Allocated") {
+        statusClass = "status-allocated";
+      } else if (detail.status === "Partially allocated") {
+        statusClass = "status-partial";
+      }
 
       row.append(
         info,
@@ -428,10 +469,29 @@ async function submitRecord(event, config) {
 
   const form = event.currentTarget;
 
-  const quantity = Number(byId(config.quantity).value);
-  const name = byId(config.name).value.trim();
-  const item = byId(config.item).value;
-  const city = byId(config.city).value.trim();
+  const nameInput = byId(config.name);
+  const itemInput = byId(config.item);
+  const quantityInput = byId(config.quantity);
+  const cityInput = byId(config.city);
+
+  if (
+    !nameInput ||
+    !itemInput ||
+    !quantityInput ||
+    !cityInput
+  ) {
+    setMessage(
+      config.message,
+      "Form configuration error. Please refresh the page.",
+      true
+    );
+    return;
+  }
+
+  const name = nameInput.value.trim();
+  const item = itemInput.value.trim();
+  const city = cityInput.value.trim();
+  const quantity = Number(quantityInput.value);
 
   if (
     !name ||
@@ -453,7 +513,7 @@ async function submitRecord(event, config) {
     "button[type='submit']"
   );
 
-  if (!button) return;
+  if (!button || button.disabled) return;
 
   const originalText = button.textContent;
 
@@ -473,22 +533,25 @@ async function submitRecord(event, config) {
 
     const result = await sendToAPI(record);
 
+    // Refresh dashboard only after successful submission.
     await loadFromAPI();
 
     form.reset();
 
     if (config.type === "request") {
-      const requestResult = result.request;
+      const requestResult = result.request || {};
 
-      const allocated =
-        Number(requestResult?.allocatedQuantity) || 0;
+      const allocated = safeNumber(
+        requestResult.allocatedQuantity
+      );
 
-      const pending =
-        Number(requestResult?.pendingQuantity) || 0;
+      const pending = safeNumber(
+        requestResult.pendingQuantity
+      );
 
       let message;
 
-      if (pending === 0) {
+      if (pending === 0 && allocated > 0) {
         message =
           `Success! All ${allocated} requested items have been allocated.`;
       } else if (allocated > 0) {
@@ -571,15 +634,7 @@ if (requestForm) {
 loadFromAPI().catch(error => {
   console.error("AWS Connection Error:", error);
 
-  const status = byId("connectionStatus");
-
-  if (status) {
-    status.textContent = "AWS API Connection Failed";
-
-    if (status.parentElement) {
-      status.parentElement.style.color = "#b66a56";
-    }
-  }
+  setConnectionStatus(false);
 
   setMessage(
     "donationMessage",

@@ -1,161 +1,128 @@
-# WinterCare ❄️
-### Smart Winter Donation & Assistance Platform
+# ❄️ WinterCare
+### Spreading warmth. Strengthening communities.
 
-**Spread Warmth. Share Happiness. Help Someone Stay Warm This Winter.**
+WinterCare is an AWS-powered winter donation and assistance platform that connects people who can donate winter essentials with people who need them.
 
-WinterCare is a web-based donation and assistance platform designed to connect people who have extra winter essentials with people who need them. It helps coordinate donations, assistance requests, and smart allocation of winter essentials such as blankets, sweaters, and jackets.
+The platform helps communities donate blankets, sweaters, and jackets while transparently tracking available stock, requests, and allocations.
 
-## 🌟 Problem Statement
+## 🌐 Live Demo
 
-During winter, many people struggle to access basic winter essentials. At the same time, individuals and communities are willing to donate blankets and warm clothing, but there is often no simple way to connect available donations with people who need them.
+[Open WinterCare Website](https://kanubuddibhanuramchaitanyakumar.github.io/WinterCare/)
 
-WinterCare aims to bridge this gap through a simple digital platform.
+## 💡 Problem Statement
 
-## 💡 Our Solution
+During winter, many people lack essential warm clothing and blankets, while others have unused winter essentials they could donate.
 
-WinterCare provides a centralized platform where:
-- Donors can submit winter-essential donations.
-- People in need can request winter essentials.
-- The system matches donations and requests based on item type and city.
-- A dashboard displays donation, request, and allocation statistics.
-- Remaining quantities can be tracked after allocation.
+WinterCare aims to bridge this gap through a simple digital platform that makes donations, requests, and distribution easier to track.
 
 ## ✨ Key Features
 
-### 1. Donation Management
-Users can submit donations by providing their name, item type, quantity, and city.
+- **Donate Winter Essentials:** Submit donations of blankets, sweaters, and jackets.
+- **Request Support:** People can request winter essentials in their city.
+- **Automatic Matching:** Matches donations and requests by item and city.
+- **FIFO Prioritisation:** Older pending requests are prioritised.
+- **Partial Allocation:** Supports partial fulfilment when available stock is insufficient.
+- **Live Dashboard:** Tracks donations, requests, allocated items, and available stock.
+- **Transparent Tracking:** Shows allocation progress and remaining quantities.
+- **Input Validation:** Rejects invalid item types and quantities.
 
-### 2. Assistance Requests
-People can request essential winter items such as blankets, sweaters, and jackets.
+## ⚙️ How It Works
 
-### 3. Smart Allocation
-The allocation logic matches donations and requests using item type and city. It can combine available quantities from multiple donations to fulfill a request.
+1. A donor submits an item, quantity, name, and city.
+2. A receiver submits a request for an item in their city.
+3. The backend checks available donations matching the requested item and city.
+4. Older pending requests are prioritised.
+5. Available quantities are allocated automatically.
+6. Partial requests remain pending until additional donations arrive.
+7. The dashboard retrieves and displays the latest records.
 
-### 4. Dashboard
-Displays donation counts, request counts, total donated quantities, allocated quantities, and remaining quantities.
+## 🏗️ AWS Architecture
 
-### 5. Backend API
-A Node.js backend handles donation and request records through HTTP API endpoints.
+**Frontend:** HTML, CSS, JavaScript hosted using GitHub Pages.
+
+**Backend:** Amazon API Gateway receives frontend API requests.
+
+**Compute:** AWS Lambda validates records and performs donation allocation.
+
+**Database:** Amazon DynamoDB stores donations, requests, and allocation records.
+
+### Architecture Flow
+
+```text
+       Donors and Receivers
+                |
+                v
+       WinterCare Frontend
+         (GitHub Pages)
+                |
+                v
+        Amazon API Gateway
+                |
+                v
+          AWS Lambda
+       (Validation and
+      Allocation Logic)
+                |
+                v
+         Amazon DynamoDB
+       (WinterCareRecords)
+                |
+                v
+        Live Dashboard
+```
+
+## 🧠 Allocation Logic
+
+WinterCare uses transparent, rule-based matching:
+
+- Item type must match.
+- City must match.
+- Older pending requests receive priority.
+- Available stock is allocated up to the requested quantity.
+- Remaining quantities are tracked for future allocation.
+
+The matching process is deterministic and explainable; it does not claim to use AI.
+
+## 🧪 Demonstration
+
+The live dashboard currently contains sample demonstration records to illustrate the complete workflow.
+
+These records demonstrate:
+- Donation submission
+- Request submission
+- Automatic allocation
+- Partial allocation handling
+- Remaining stock calculation
+- Fulfilment tracking
+
+Sample records are not verified real-world donations or community impact.
 
 ## 🛠️ Technology Stack
 
-| Component | Technology |
+| Layer | Technology |
 |---|---|
 | Frontend | HTML, CSS, JavaScript |
-| Backend | Node.js |
-| API | HTTP REST API |
-| Local Data Storage | JSON |
-| Backend Hosting | Render |
-| Frontend Hosting | GitHub Pages |
-| Cloud Architecture Prepared | AWS SAM |
-| Planned AWS Services | AWS Lambda, Amazon API Gateway, Amazon DynamoDB |
+| Hosting | GitHub Pages |
+| API | Amazon API Gateway |
+| Backend | AWS Lambda |
+| Database | Amazon DynamoDB |
+| Runtime | Node.js |
 
-## ☁️ AWS Architecture
+## 🚀 Future Improvements
 
-WinterCare includes an AWS Serverless Application Model (SAM) template to define a cloud-native backend architecture.
+- Secure donor and receiver authentication.
+- Verified NGO and volunteer accounts.
+- Location-aware donation discovery.
+- Notifications for pending requests.
+- Administrative monitoring and reporting.
+- Improved scalability and access controls.
 
-The prepared architecture consists of:
+## 🔒 Current Limitations
 
-1. **Amazon API Gateway** – HTTP endpoints for application requests.
-2. **AWS Lambda** – Serverless Node.js backend processing.
-3. **Amazon DynamoDB** – Database for storing donation and assistance records.
+WinterCare is a hackathon prototype. It currently does not provide user authentication, production-grade abuse protection, or verified real-world delivery confirmation.
 
-The SAM template and Lambda handler have been prepared and locally validated. AWS deployment is not yet completed.
+## ❤️ Our Vision
 
-## 🏗️ Project Architecture
+A warmer winter should not depend on someone having more. It should depend on communities sharing what they can.
 
-```text
-             Users
-               |
-               v
-       WinterCare Frontend
-        (HTML, CSS, JS)
-               |
-               v
-          Backend API
-           (Node.js)
-               |
-               v
-        Donation & Request
-             Records
-               |
-               v
-         Smart Allocation
-               |
-               v
-           Dashboard
-
-
-   Prepared AWS Serverless Architecture
-
-          API Gateway
-               |
-               v
-          AWS Lambda
-               |
-               v
-          DynamoDB
-```
-
-## 🚀 Run Locally
-
-### Prerequisites
-- Node.js
-- Git
-- Visual Studio Code
-
-### 1. Clone the repository
-
-```bash
-git clone https://github.com/KanubuddiBhanuRamChaitanyaKumar/WinterCare.git
-```
-
-### 2. Open the project
-
-```bash
-cd WinterCare
-```
-
-### 3. Install backend dependencies
-
-```bash
-cd backend
-npm install
-```
-
-### 4. Start the backend
-
-```bash
-npm start
-```
-
-### 5. Open the frontend
-
-Open `index.html` using VS Code Live Server.
-
-## 🌐 Live Project
-
-**Frontend:**  
-https://kanubuddibhanuramchaitanyakumar.github.io/WinterCare/
-
-**Backend API:**  
-https://wintercare-api.onrender.com
-
-## 🔮 Future Improvements
-
-- Complete AWS Lambda and DynamoDB deployment.
-- Add secure user authentication.
-- Introduce location-based assistance discovery.
-- Add donor and volunteer coordination.
-- Improve analytics and impact tracking.
-- Add notifications for donation and request updates.
-
-## ❤️ Impact
-
-WinterCare aims to make winter donation and assistance more organized, transparent, and accessible by connecting available resources with people who need them.
-
-**A small donation can make a big difference. Let's spread warmth together!**
-
----
-
-Built with ❤️ for Winter Hacks 2026.
+**WinterCare — Share warmth. Strengthen community.**

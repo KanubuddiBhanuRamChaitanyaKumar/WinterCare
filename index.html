@@ -5,7 +5,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#102b46">
-  <meta name="description" content="WinterCare connects winter clothing donors with people who need warmth through community-powered smart allocation.">
+  <meta name="description" content="WinterCare connects winter clothing donors with people who need warmth through transparent, community-powered allocation.">
+  <meta property="og:title" content="WinterCare — Share Warmth">
+  <meta property="og:description" content="A serverless winter essentials donation and smart allocation platform powered by AWS.">
   <title>WinterCare — Share Warmth</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -343,7 +345,44 @@
 
       </div>
 
-      <!-- EXISTING AND NEW METRICS -->
+      <!-- DEMO ENVIRONMENT NOTICE -->
+
+      <article
+        id="demoNotice"
+        style="
+          margin: 20px 0;
+          padding: 18px 20px;
+          border: 1px solid #cbdcf0;
+          border-radius: 14px;
+          background: #f0f6fc;
+          color: #173653;
+        "
+      >
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+          <span style="font-size:20px;">🧪</span>
+          <strong style="font-family:Manrope,sans-serif;">
+            WinterCare Demo Environment
+          </strong>
+          <span style="
+            margin-left:auto;
+            padding:5px 10px;
+            border-radius:20px;
+            background:#d9f4e5;
+            color:#17663b;
+            font-size:11px;
+            font-weight:700;
+          ">AWS LIVE</span>
+        </div>
+
+        <p style="margin:0;font-size:13px;line-height:1.7;">
+          The dashboard currently displays sample demonstration records.
+          These records demonstrate the donation, matching and allocation
+          workflow. They should not be interpreted as verified real-world
+          community impact.
+        </p>
+      </article>
+
+      <!-- METRICS -->
 
       <div class="stats-grid">
 
@@ -375,16 +414,12 @@
           <small>Items ready to be matched</small>
         </article>
 
-        <!-- NEW: COMPLETED REQUESTS -->
-
         <article class="stat-card">
           <span class="stat-icon green">♥</span>
           <span class="stat-label">REQUESTS FULFILLED</span>
           <strong id="peopleHelped">0</strong>
           <small>Requests fully satisfied</small>
         </article>
-
-        <!-- NEW: PENDING REQUESTS -->
 
         <article class="stat-card">
           <span class="stat-icon amber">◷</span>
@@ -393,16 +428,12 @@
           <small>Waiting for matching stock</small>
         </article>
 
-        <!-- NEW: ITEMS NEEDED -->
-
         <article class="stat-card">
           <span class="stat-icon violet">＋</span>
           <span class="stat-label">ITEMS STILL NEEDED</span>
           <strong id="itemsNeeded">0</strong>
           <small>Unfulfilled item quantity</small>
         </article>
-
-        <!-- NEW: FULFILMENT RATE -->
 
         <article class="stat-card">
           <span class="stat-icon blue">%</span>
@@ -413,18 +444,20 @@
 
       </div>
 
-      <!-- NEW: PROGRESS BAR -->
+      <!-- FULFILMENT PROGRESS -->
 
       <article class="data-panel fulfilment-panel">
 
         <div class="panel-heading">
 
           <div>
-            <h3>Community fulfilment progress</h3>
-            <p>How much of the requested winter essentials have been allocated?</p>
+            <h3>Request fulfilment progress</h3>
+            <p>
+              Percentage of requested winter essentials successfully allocated.
+            </p>
           </div>
 
-          <span class="panel-badge">LIVE IMPACT</span>
+          <span class="panel-badge">LIVE DATA</span>
 
         </div>
 
@@ -439,7 +472,7 @@
           <div
             id="fulfilmentProgress"
             class="progress-fill"
-            style="width: 0%"
+            style="width:0%"
           ></div>
         </div>
 
@@ -450,7 +483,7 @@
 
       </article>
 
-      <!-- LIVE STOCK AND MATCHING -->
+      <!-- STOCK AND ALLOCATION -->
 
       <div class="dashboard-panels">
 
@@ -498,6 +531,98 @@
 
       </div>
 
+      <!-- TRANSPARENT MATCHING EXPLANATION -->
+
+      <article
+        class="data-panel"
+        style="margin-top:24px;"
+        id="matchingExplanation"
+      >
+
+        <div class="panel-heading">
+          <div>
+            <h3>How WinterCare matches donations</h3>
+            <p>
+              Transparent, rule-based allocation — every match follows
+              understandable criteria.
+            </p>
+          </div>
+
+          <span class="panel-badge">MATCHING LOGIC</span>
+        </div>
+
+        <div style="
+          display:grid;
+          grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+          gap:16px;
+          margin-top:20px;
+        ">
+
+          <div style="
+            padding:18px;
+            border-radius:12px;
+            background:#f0f6fc;
+          ">
+            <div style="font-size:24px;margin-bottom:10px;">📍</div>
+            <strong style="display:block;margin-bottom:7px;color:#173653;">
+              01. Match item and city
+            </strong>
+            <p style="font-size:13px;line-height:1.6;margin:0;color:#526579;">
+              A request is matched only with donations for the same winter
+              essential in the same city.
+            </p>
+          </div>
+
+          <div style="
+            padding:18px;
+            border-radius:12px;
+            background:#f0f6fc;
+          ">
+            <div style="font-size:24px;margin-bottom:10px;">⏳</div>
+            <strong style="display:block;margin-bottom:7px;color:#173653;">
+              02. Prioritise older requests
+            </strong>
+            <p style="font-size:13px;line-height:1.6;margin:0;color:#526579;">
+              Pending requests are processed in creation-time order so
+              earlier requests receive priority.
+            </p>
+          </div>
+
+          <div style="
+            padding:18px;
+            border-radius:12px;
+            background:#f0f6fc;
+          ">
+            <div style="font-size:24px;margin-bottom:10px;">✓</div>
+            <strong style="display:block;margin-bottom:7px;color:#173653;">
+              03. Track every allocation
+            </strong>
+            <p style="font-size:13px;line-height:1.6;margin:0;color:#526579;">
+              Available stock is allocated up to the requested quantity.
+              Remaining quantities stay pending until more stock arrives.
+            </p>
+          </div>
+
+        </div>
+
+        <div style="
+          margin-top:18px;
+          padding:14px 16px;
+          border-left:4px solid #3c82bd;
+          background:#f5f8fc;
+          border-radius:7px;
+          font-size:13px;
+          line-height:1.7;
+          color:#42576d;
+        ">
+          <strong>Why this matters:</strong>
+          WinterCare uses explainable rule-based matching rather than
+          opaque decisions. Donors, receivers and administrators can
+          understand the allocation criteria.
+        </div>
+
+      </article>
+
       <p class="dashboard-footnote">
         <span>ⓘ</span>
         Matching is based on item and city. Older requests are prioritised.
@@ -527,23 +652,30 @@
 
   <script src="script.js"></script>
 
-  <!-- Sync progress percentage label -->
+  <!-- ACCESSIBLE FULFILMENT PROGRESS LABEL -->
 
   <script>
     const impactObserver = new MutationObserver(() => {
       const rate = document.getElementById("fulfilmentRate");
       const label = document.getElementById("fulfilmentRateLabel");
       const progress = document.querySelector(".progress-track");
+      const fill = document.getElementById("fulfilmentProgress");
 
       if (rate && label) {
         label.textContent = `${rate.textContent} completed`;
       }
 
       if (rate && progress) {
-        progress.setAttribute(
-          "aria-valuenow",
-          String(parseInt(rate.textContent, 10) || 0)
+        const percentage = Math.min(
+          100,
+          Math.max(0, parseInt(rate.textContent, 10) || 0)
         );
+
+        progress.setAttribute("aria-valuenow", String(percentage));
+
+        if (fill) {
+          fill.style.width = `${percentage}%`;
+        }
       }
     });
 
