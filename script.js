@@ -1,8 +1,5 @@
-const API_URL = (window.location.hostname === "localhost" ||
-                 window.location.hostname === "127.0.0.1")
-    ? "http://localhost:3002"
-    : "https://wintercare-api.onrender.com";
-    
+const API_URL = "https://l66xpg6b92.execute-api.ap-south-1.amazonaws.com";
+
 let donations = [];
 let requests = [];
 let allocations = [];
