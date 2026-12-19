@@ -1,5 +1,8 @@
-// Local development API. Change this to the deployed API URL only after the live API is verified.
-const API_URL = "http://localhost:3002";
+const API_URL = (window.location.hostname === "localhost" ||
+                 window.location.hostname === "127.0.0.1")
+    ? "http://localhost:3002"
+    : "https://wintercare-api.onrender.com";
+    
 let donations = [];
 let requests = [];
 let allocations = [];
